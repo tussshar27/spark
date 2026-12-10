@@ -116,14 +116,101 @@ This is the most important section.
 it is divided in two categories.
 transformations and actions
 
-transformations:
+TRANSFORMATIONS:
 transformations are operations that create a new RDD from an existing RDD.
 They are lazy, meaning Spark does not execute them immediately.
 they are:
 
 map():
-map() applies a function to every element.
+map() applies a function to every element. Every element is transformed individually.
+l1 = [1,2,3,4,5]
+rdd = sc.parallelize(l1)
+op = rdd.map(lambda x: x*2)
+print(op.collect())
+#op: 
+[2,4,6,8,10]
 
+filter():
+filter() is used to filter records based on a condition.
+l1 = [1,2,3,4,5,6]
+rdd = sc.parallelize(l1)
+rdd2 = rdd.filter(lambda x: x > 3)
+print(rdd2.collect())
+#op:
+[4,5,6]
+
+difference between map() and filter():
+Remember this simple rule
+- map() → Changes/transforms each element.
+- filter() → Removes elements that don't satisfy a condition.
+
+flatMap():
+flatMap() applies a function to each element (flat-map) and flattens the resulting collection to create one RDD.
+strlst = ["Hello World", "Spark RDD"]
+rdd = sc.parallelize(strlst)
+rdd2 = rdd.flatMap(lambda x: x.split(' '))
+print(rdd2.collect())
+#op:
+["Hello", "World", "Spark", "RDD"]		# it has merged result set to create a single RDD which is different from map()	
+
+comparing map() and flatMap():
+str = ["tushar annam", "mumbai india"]
+rdd = sc.parallelize(str)
+
+rdd2 = rdd.map(lambda x: x.split(' '))
+print(rdd2.collect())
+#op:
+[["tushar", "annam"], ["mumbai", "india"]]
+
+rdd3 = rdd.flatMap(lambda x: x.split(' '))
+print(rdd3.collect())
+#op:
+["tushar", "annam", "mumbai", "india"]
+
+With map(), you get nested lists.
+
+With flatMap(), you get a flattened collection.
+
+distinct():
+distinct() removes duplicates.
+l1 = [1,2,2,3,4,3,3,6,7,7]
+rdd = sc.parallelize(l1)
+rdd2 = rdd.distinct()
+print(rdd2.collect())
+#op:
+[1,2,3,4,6,7]
+
+union():
+combine two RDDs.
+rdd1 = sc.parallelize([1,2,3])
+rdd2 = sc.parallelize([4,5,6,7])
+rdd3 = rdd1.union(rdd2)
+print(rdd3.collect())
+#op:
+[1,2,3,4,5,6,7]
+
+some other similar functions:
+intersection()
+subtract()
+
+IMPORTANT FUNCTIONS:
+coalesce() in rdd:
+coalesce() is used to reduce the number of partitions without a full shuffle of data.
+rdd = sc.parallelize(range(1,500))
+rdd2 = rdd.coalesce(4)
+print(rdd2.getNumPartitions())
+#op:
+4
+
+repartition() in rdd:
+repartition() is used to increase or decrease number of partitions with full shuffle of data.
+rdd = sc.parallelize(range(1,500))
+print(rdd.repartition(5).collect())
+#op:
+5
+
+
+ACTIONS:
 
 
 
