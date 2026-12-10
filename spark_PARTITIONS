@@ -1,3 +1,5 @@
+PARTITION AND REPARTITION COMPLETE GUIDE: https://chatgpt.com/share/6b1aee0d-c8f0-83e8-be73-3e876532a362
+
 ✅ 1. DataFrame Partitions (Input Partitions)
 
 ➤ These are partitions created when Spark READS the data.
