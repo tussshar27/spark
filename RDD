@@ -264,7 +264,22 @@ print(rdd.countByValue())
 
 
 PAIR RDD AND ITS FUNCTIONS:
+A pair RDD is an RDD containing key-value pairs. pair RDDs allow us to perform operations based on keys.
 
+rdd = sc.parallelize([
+	('IT', 50000),
+	('Finance', 60000),
+	('IT', 40000),
+	('Finance', 30000)
+])
+
+Here:
+- Key = Department
+- Value = Salary
+
+reduceByKey():
+reduceByKey() combines values belonging to the same key.
+print(rdd.reduceByKey(lambda a,b: a + b).collect())
 
 
 
