@@ -270,7 +270,8 @@ rdd = sc.parallelize([
 	('IT', 50000),
 	('Finance', 60000),
 	('IT', 40000),
-	('Finance', 30000)
+	('Finance', 30000),
+	('IT', 60000)
 ])
 
 Here:
@@ -278,8 +279,32 @@ Here:
 - Value = Salary
 
 reduceByKey():
-reduceByKey() combines values belonging to the same key.
-print(rdd.reduceByKey(lambda a,b: a + b).collect())
+reduceByKey() combines values belonging to the same key USING THE FUNCTION THAT YOU PROVIDE. It doesn't necessarily mean adding the values.
+print(rdd.reduceByKey(lambda a,b: a + b).collect())				#here, a and b are values of same key, if there are more than two values of a same key then spark run the function in iterations.
+#op:
+[("IT", 150000), ("Finance", 90000)]
+
+
+#to find max value
+rdd2 = rdd.reduceByKey(lambda a,b: max(a,b))
+print(rdd2.collect())
+#op:
+[('IT': 60000), ('Finance': 60000)]
+
+groupByKey():
+groupByKey() groups/collects all values belonging to the same key without reducing them to one value.
+l1 = [
+	('IT', 50000),
+	('Finance', 40000),
+	('IT', 40000),
+	('HR', 100000),
+	('Finance', 70000)
+	]
+rdd = sc.parallelize(l1)
+rdd2 = rdd.groupByKey().mapValue(list)		# we have to use .mapValue(list) to convert it into list.
+print(rdd2.collect())
+#op:
+[('IT':[50000, 40000]), ('Finance':[40000, 70000]), ('HR': 100000)]
 
 
 
