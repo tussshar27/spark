@@ -1,0 +1,10 @@
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder\
+      .appName("Spark Demo")\
+      .master("local[*]")\
+      .getOrCreate()
+
+sc = spark.sparkContext
+
+NOTE: above spark variable is used to create dataframes whereas sc variable is used to create an RDD.
