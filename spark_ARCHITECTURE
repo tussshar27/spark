@@ -16,6 +16,91 @@ you have:
 4. Multiple chefs working at those stations.
 
 Driver:
-The driver drives/runs the spark application responsible for coordinating and managing the spark application. it builds logical and physical execution plan.
+The driver drives/runs the spark application responsible for coordinating and managing the spark application. it builds logical and physical execution plan. and it schedules tasks on executors.
 think of it as your restaurant manager.
+
+Cluster Manager:
+A Cluster Manager is responsible for allocating resources such as CPU and memory to Spark Application. it decides which resources are available to the spark application.
+think of it as restaurant resource allocation department.
+
+Worker Nodes:
+Worker nodes are the machines in the cluster used for running spark tasks. each worker node can run one or more executors.
+think of them as individual kitchen station.
+ eg,
+Spark Cluster
+    |
+    |-------------------|
+    |                   |
+ Worker 1             Worker 2
+    |                   |
+ Executor 1           Executor 2
+ Executor 2           Executor 3
+ 
+ Remember:
+Worker Node = Machine
+Executor = Process running on a worker node
+They are not the same thing.
+
+Executors:
+Executors are the processes that run tasks assigned by the driver. they cache and persist data in memeory and disk and then return the status and individual result to the driver.
+
+what happens when you submit a spark application?
+Spark application execution lifecycle:
+
+1. Driver starts the Spark application.
+- The driver runs the main application code.
+- It creates the SparkSession and SparkContext (or uses an existing session).
+2. Driver requests resources from the Cluster Manager.
+- It requests CPU and memory resources to run the application.
+3. Cluster Manager allocates resources and launches Executors.
+- Executors are launched on worker nodes.
+- Executors are responsible for executing tasks and storing cached data.
+4. Driver creates the execution plan (DAG).
+- When transformations are defined, Spark builds logical and physical execution plans.
+- When an action is called, Spark triggers execution.
+- The DAG Scheduler works with the job's dependency graph.
+5. Driver creates Jobs.
+- Each action generally triggers a job.
+- For example, count(), collect() and show() can trigger jobs.
+6. DAG Scheduler divides the Job into Stages.
+- It identifies shuffle boundaries.
+- Operations without shuffle dependencies can generally execute in the same stage.
+7. Each Stage is divided into Tasks.
+- Tasks are created based on the number of partitions that need to be processed.
+- Typically, one task processes one partition.
+8. Task Scheduler schedules Tasks on Executors.
+- It assigns tasks to available executor resources.
+9. Executors process data in parallel.
+- Different executors process different partitions simultaneously.
+- They perform transformations, shuffle data when required, and execute computations.
+10. Executors communicate execution status and results to the Driver.
+- They report task completion, failures and execution metrics.
+- Results are returned to the driver when required by the action.
+11. Driver returns the final result to the application/user.
+- For example, collect() returns data to the driver.
+- show() displays the result.
+- write() writes output to the specified storage.
+
+
+what is sparkContext?
+sparkContext is the entry point to the spark's lower level RDD functionality.
+eg,
+sc = spark.sparkContext
+rdd = sc.parallelize([1,2,3,4])
+print(rdd.collect())
+
+what is SparkSession?
+SparkSession is the main entry point for spark dataframes, spark SQL high level functionality.
+eg,
+from pyspark.sql import SparkSession
+spark = SparkSession.builder\
+	.appName("my spark")\
+	.master("local[*]")\
+	.getOrCreate()
+	
+Important: we generally don't need to create sparkContext when we already have SparkSession because SparkSession provides access to the underlying sparkContext.
+
+
+	
+
 
