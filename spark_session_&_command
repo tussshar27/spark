@@ -8,3 +8,17 @@ spark = SparkSession.builder\
 sc = spark.sparkContext
 
 NOTE: above spark variable is used to create dataframes whereas sc variable is used to create an RDD.
+
+to create a dataframe:
+df = spark.read.format('csv').option('header','true').option('inferSchema','true').load('path')
+NOTE: default value for header and inferSchema is False. so we have to mention True while reading a file.
+OR
+df2 = spark.read.format('delta').load('path')
+
+to create an RDD:
+rdd = spark.sparkContext.parallelize([1,2,3,4])
+OR
+sc = spark.sparkContext
+rdd = sc.parallelize([1,2,3,4])
+
+
