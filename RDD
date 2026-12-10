@@ -171,6 +171,15 @@ With map(), you get nested lists.
 
 With flatMap(), you get a flattened collection.
 
+reduce():
+l1 = [10,30,20,40]
+rdd = sc.parallelize(l1)
+rdd2 = rdd.reduce(lambda a,b: a + b)
+print(rdd2.collect())
+#op:
+100
+
+
 distinct():
 distinct() removes duplicates.
 l1 = [1,2,2,3,4,3,3,6,7,7]
@@ -301,10 +310,19 @@ l1 = [
 	('Finance', 70000)
 	]
 rdd = sc.parallelize(l1)
-rdd2 = rdd.groupByKey().mapValue(list)		# we have to use .mapValue(list) to convert it into list.
+rdd2 = rdd.groupByKey().mapValue(list)		# we have to use .mapValue() and pass list inside it to convert in list.
 print(rdd2.collect())
 #op:
 [('IT':[50000, 40000]), ('Finance':[40000, 70000]), ('HR': 100000)]
+
+keys() and values():
+rdd = sc.parallelize([(1:10), (2:20)])
+print(rdd1 = rdd.keys().collect())
+print(rdd2 = rdd.values().collect())
+#op:
+[1,2]
+[10,20]
+
 
 
 
