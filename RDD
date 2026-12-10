@@ -1,3 +1,7 @@
+why dataframes are generally preferred over RDDs?
+Dataframes are generally preferred over RDDs because they provide better performance becuase of catalyst optimizer which optimizes dataframe and sql queries before execution, easier coding, and better integration with spark SQL.
+
+
 RDD stands for Resilient Distributed Dataset
 Resilient: can recover lost data if any partition is lost
 Distributed: data is distributed between partitions across the cluster
@@ -106,6 +110,19 @@ num = rdd.collect()
 sum_num = sum(num)
 print(sum_num)
 
+
+5. Types of RDD operations
+This is the most important section.
+it is divided in two categories.
+transformations and actions
+
+transformations:
+transformations are operations that create a new RDD from an existing RDD.
+They are lazy, meaning Spark does not execute them immediately.
+they are:
+
+map():
+map() applies a function to every element.
 
 
 
