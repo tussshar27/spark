@@ -1,0 +1,120 @@
+RDD stands for Resilient Distributed Dataset
+Resilient: can recover lost data if any partition is lost
+Distributed: data is distributed between partitions across the cluster
+Dataset: A collection of data
+
+
+RDD is immutable (unchangeable), distributed collection of data that spark processes in parallel across multiple machines.
+
+
+Why do we need RDD?
+Imagine you have 100 GB of data and need to calculate the total salary of employees.
+
+Without distributed processing:
+1. Read the entire dataset.
+2. Process records.
+3. Calculate the total salary.
+4. Return the result.
+This can be expensive if your machine does not have enough memory or processing power.
+
+With RDD:
+1. Spark divides 100 GB into smaller partitions.
+2. Different executors process those partitions.
+3. Each executor calculates a partial salary total.
+4. Spark combines the partial results.
+5. You get the final total.
+
+
+What are the main characteristics of RDD?
+There are six important characteristics:
+1. immutable:
+once an RDD is created, we cannot modify its existing data.
+spark will create a new RDD if we apply a transformation.
+
+2. Distributed:
+Data is divided into partitions and distributed across cluster.
+
+3. Fault tolerant:
+spark can recover lost partitions using lineage.
+what is lineage in spark?
+lineage is a series of transformations spark will carry in order to create a dataframe, if any one executor lost then spark can recover it using lineage.
+
+4. Lazy evaluation:
+spark does not immediately runs all the transformations. it will wait for action to trigger.
+
+5. In-memory processing:
+RDDs can be cached or persisted in order to avaoid recomputing.
+
+6. Parallel processing:
+spark can process multiple partitions simultaneously.
+
+
+How to create an RDD in PySpark?
+There are three common ways.
+
+METHOD 1: Using parallelize()
+we can create an RDD using a python list.
+parallelize(): A python collection is converted to an RDD using parallelize()
+collect(): brings output to the driver memory.
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("MyFirstApp") \
+    .master("local[*]") \
+    .getOrCreate()
+
+sc = spark.sparkContext
+
+l1 = [1,2,3,4]
+rdd = sc.parallelize(l1)
+print(rdd.collect())
+
+rdd = sc.parallelize(range(1, 100))
+print(rdd.take(10))
+
+RDD does not have a show() method.
+
+To retrieve RDD elements, we use:
+- collect() – Returns all elements to the Driver.
+- take(n) – Returns the first n elements.
+- first() – Returns the first element.
+
+to specify number of partitions:
+print(rdd.getNumPartitions())
+
+METHOD 2: Using textFile()
+You can create an RDD by reading a file.
+
+rdd = sc.textFile('/file/path/filename.txt')
+print(rdd.collect())
+
+Method 3: Using DataFrame
+You can convert a DataFrame into an RDD.
+
+data = [(1,'tushar'), (2,'shru')]
+schema = ['id', 'name']
+
+df = spark.createDataFrame(data,schema)
+rdd = df.rdd
+print(rdd.collect())
+
+
+How to bring an rdd to python for further processing?
+rdd = sc.parallelize(range(1,1000))
+num = rdd.collect()
+sum_num = sum(num)
+print(sum_num)
+
+
+
+
+
+
+
+
+
+
+
+
+
