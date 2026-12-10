@@ -57,7 +57,7 @@ How to create an RDD in PySpark?
 There are three common ways.
 
 METHOD 1: Using parallelize()
-we can create an RDD using a python list.
+parallelize() is a function of SparkContext used to create an RDD from an existing Python collection such as a list or tuple.
 parallelize(): A python collection is converted to an RDD using parallelize()
 collect(): brings output to the driver memory.
 
@@ -68,7 +68,7 @@ spark = SparkSession.builder \
     .master("local[*]") \
     .getOrCreate()
 
-sc = spark.sparkContext
+sc = spark.SparkContext
 
 l1 = [1,2,3,4]
 rdd = sc.parallelize(l1)
@@ -77,6 +77,15 @@ print(rdd.collect())
 rdd = sc.parallelize(range(1, 100))
 print(rdd.take(10))
 
+#we can explicitly create partitions by passing it to parallelize function of SparkContext
+rdd = spark.SparkContext.parallelize([10,20,30,40], 3)
+print(rdd.getNumPartitions())
+#op:
+3
+
+to get number of partitions:
+print(rdd.getNumPartitions())
+
 RDD does not have a show() method.
 
 To retrieve RDD elements, we use:
@@ -84,8 +93,6 @@ To retrieve RDD elements, we use:
 - take(n) – Returns the first n elements.
 - first() – Returns the first element.
 
-to specify number of partitions:
-print(rdd.getNumPartitions())
 
 METHOD 2: Using textFile()
 You can create an RDD by reading a file.
@@ -314,6 +321,17 @@ rdd2 = rdd.groupByKey().mapValue(list)		# we have to use .mapValue() and pass li
 print(rdd2.collect())
 #op:
 [('IT':[50000, 40000]), ('Finance':[40000, 70000]), ('HR': 100000)]
+
+
+which one is better reduceByKey() or groupByKey() for getting same output?
+l1 = [('IT': 50000), ('Finance': 40000), ('IT': 50000), ('HR': 90000)]
+sc = spark.SparkContext
+rdd = sc.parallelize(l1)
+rdd2 = rdd.reduceByKey(lambda a,b: a+b)		# more efficient
+rdd3 = rdd.groupByKey().mapValues(sum)		# less efficient
+#op:
+[('IT': 100000), ('Finance': 40000), ('HR': 90000)]
+here, reduceByKey() is more efficient than groupByKey() because it does local aggregation before shuffling the data, reducing the amount of data transferred across the network.
 
 keys() and values():
 rdd = sc.parallelize([(1:10), (2:20)])
