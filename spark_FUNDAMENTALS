@@ -221,4 +221,14 @@ Examples:
 - Many groupBy() aggregations on DataFrames
 
 
-Spark Execution Internals:
+Use RDD to check partitions of a dataframe:
+data = [
+    (1, "Mumbai", 1000),
+    (2, "Pune", 2000),
+    (3, "Delhi", 3000),
+    (4, "Mumbai", 4000),
+    (5, "Pune", 5000)
+]
+columns = ["id", "city", "salary"]
+df = spark.createDataFrame(data, columns)
+print(df.rdd.getNumPartitions())
