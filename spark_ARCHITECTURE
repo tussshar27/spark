@@ -1,0 +1,21 @@
+What is Spark?
+Spark is an open source, distributed computing engine designed for fast, large-scale data processing and analytics across clusters of computers.
+
+spark architecture has four major components:
+1. Driver
+2. Cluster Manager
+3. Worker Nodes
+4. Executors
+
+let's take a real life example.
+Imagine you are managing a restaurant.
+you have:
+1. One manager - Driver
+2. One resource allocation department
+3. Four kitchen stations
+4. Multiple chefs working at those stations.
+
+Driver:
+The driver drives/runs the spark application responsible for coordinating and managing the spark application. it builds logical and physical execution plan.
+think of it as your restaurant manager.
+
