@@ -116,7 +116,7 @@ This is the most important section.
 it is divided in two categories.
 transformations and actions
 
-TRANSFORMATIONS:
+RDD TRANSFORMATIONS:
 transformations are operations that create a new RDD from an existing RDD.
 They are lazy, meaning Spark does not execute them immediately.
 they are:
@@ -210,14 +210,60 @@ print(rdd.repartition(5).collect())
 5
 
 
-ACTIONS:
+RDD ACTIONS:
+Actions trigger spark execution and either return a result to the driver or write data to external storage.
+
+collect():
+collect() returns all the elements to the driver. also never use collect() on large dataset as it will bring all of the data into driver memory and can cause OOM error so in that case use take(n).
+rdd = sc.parallelize([1,2,3,4])
+print(rdd.collect())
+#op:
+[1,2,3,4]
+
+count():
+count() will give the count of elements in RDD
+rdd = sc.parallelize([1,2,3,4,5])
+print(rdd.count())
+#op:
+5
+
+first():
+first() will return first element.
+rdd = sc.parallelize([10,20,30,40])
+print(rdd.first())
+#op:
+10
+
+take():
+take() returns the first n elements. use this when you want to get the sample data instead of collecting all data in case or large file.
+rdd = sc.parallelize([1,2,3,4])
+print(rdd.take(3))
+#op:
+[1,2,3]
 
 
+saveAsTextFile():
+saveAsTextFile() saves RDD data into a directory. we can save the output to ADLS or S3 if required. spark will create multiple sub files, one per output partition.
+rdd = sc.parallelize([1,2,3,4,5,6])
+rdd.saveAsTextFile("/file/output")
+
+foreach():
+foreach() executes function on every element.
+rdd = sc.parallelize([1,2,3,4,5])
+rdd2 = rdd.foreach(lambda x: print(x))
+print(rdd2.collect())
+#op:
+[1,2,3,4,5]
+
+countByValue():
+countByValue() counts how many times each value appears. it creates a dictionary of elements and its count.
+rdd = sc.parallelize([1,2,3,1,2,4])
+print(rdd.countByValue())
+#op:
+{1: 2, 2: 2, 3: 1, 4: 1}
 
 
-
-
-
+PAIR RDD AND ITS FUNCTIONS:
 
 
 
