@@ -98,9 +98,127 @@ spark = SparkSession.builder\
 	.master("local[*]")\
 	.getOrCreate()
 	
+	
 Important: we generally don't need to create sparkContext when we already have SparkSession because SparkSession provides access to the underlying sparkContext.
 
 
-	
+Partitions, Jobs, Stages and Tasks:
+what is a Partition?
+A partition is a LOGICAL division of data in spark.
+suppose, we have 1000 employee records then spark will divide it in multiple small partitions for parallel processing of data.
+each partition can be processed by a task.
+eg, creating partitions explicitly on RDD in spark
+data = [10,20,30,40,50]
+rdd = sc.parallelize(data, 3)		#here we explicitly requested 3 partitions
+print(rdd.getNumPartitions())
+#op:
+3
+
+important: partition is a logical distribution of data, not necessarily a seperate machine.
+
+what is a Job?
+A job is created when an action is triggered on a dataframe or RDD.
+eg,
+df.show()
+df.count()
+df.write.csv('path')
+rdd.collect()
+rdd.take(10)
+
+one action creates one spark job.
+
+What is a Stage?
+A stage is a group of tasks that spark executes without performing shuffle across the cluster nodes.
+spark splits a job into stages whenever there is a requirement of shuffle.
+
+what is a Task?
+A task is a smallest individual execution unit in spark job.
+one task processes one partition of data in one stage.
 
 
+What are Transformations?
+Transformations are operations that create a new RDD or DataFrame from an existing one.
+Examples:
+- map()
+- filter()
+- select()
+- withColumn()
+- groupBy()
+- distinct()
+
+What are Actions?
+Actions trigger execution and return results or produce output.
+Examples:
+Action	Purpose
+show()	Displays records
+count()	Counts records
+collect()	Returns all records to Driver
+take()	Returns a limited number of records
+first()	Returns the first record
+write()	Writes data to storage
+
+
+What is Lazy Evaluation?
+Lazy evaluation means Spark does not immediately execute transformations when you define them.
+It waits until an action is called.
+Read CSV
+   |
+Filter salary > 50000
+   |
+Select name
+   |
+show()
+   |
+Execution starts
+
+
+Why does Spark use lazy evaluation?
+Because it gets an opportunity to optimise the complete execution plan before running it.
+For example, Spark may be able to push filters closer to the data source to avoid reading unnecessary data.
+
+
+what is DAG?
+DAG stands for Directed Acyclic Graph.
+Let's break it down:
+- Directed: Operations happen in a particular direction.
+- Acyclic: There is no circular dependency.
+- Graph: Operations are represented as connected nodes.
+In simple English:
+A DAG (Directed Acyclic Graph) is a logical execution plan that represents the sequence of operations Spark needs to perform on data and the dependencies between those operations.
+
+What is Lineage?
+Lineage means the history of transformations used to create an RDD or derived data.
+Suppose a partition of the final RDD is lost because of a worker failure.
+Spark can use lineage to recompute the lost partition by repeating the required operations from the original data.
+It provides fault tolerance without needing to save every intermediate result.
+Note: Lineage alone cannot recover data if the original source has also become unavailable.
+
+Narrow Transformation
+A narrow transformation is one where each output partition depends on a limited number of input partitions, typically one.
+There is no shuffle required.
+Each output partition can be calculated from its corresponding input partition.
+No redistribution between partitions is required.
+Examples:
+- map()
+- filter()
+- flatMap()
+- select() in DataFrame operations
+Partition 1             Partition 1
+[10, 20]  ------------> [20, 40]
+
+Partition 2             Partition 2
+[30, 40]  ------------> [60, 80]
+
+
+Wide Transformation
+A wide transformation is one where an output partition depends on data from multiple input partitions.
+This generally requires a shuffle.
+Examples:
+- groupByKey()
+- reduceByKey()
+- distinct()
+- repartition()
+- Many groupBy() aggregations on DataFrames
+
+
+Spark Execution Internals:
