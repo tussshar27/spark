@@ -221,14 +221,49 @@ Examples:
 - Many groupBy() aggregations on DataFrames
 
 
-Use RDD to check partitions of a dataframe:
-data = [
-    (1, "Mumbai", 1000),
-    (2, "Pune", 2000),
-    (3, "Delhi", 3000),
-    (4, "Mumbai", 4000),
-    (5, "Pune", 5000)
-]
-columns = ["id", "city", "salary"]
-df = spark.createDataFrame(data, columns)
-print(df.rdd.getNumPartitions())
+what is AQE?
+AQE stands for Adaptive Query Execution.
+It is a spark optimization feature that modifies physical execution plan at runtime based on statistics data collected during execution.
+In simple words:
+Spark initially creates an execution plan. While executing, it observes the actual data and can improve the plan.
+AQE is enabled by default in modern Spark SQL versions.
+features:
+1. Coalescing shuffle partitions
+2. splits skewed shuffle partitions
+3. Changes join strategy based on statistics of data.
+
+
+Most important optimization techniques to remember:
+Here is a consolidated revision table:
+1. Technique	Main purpose
+2. Partitioning	Distribute data for parallel processing
+3. Repartition	Redistribute data through shuffle
+4. Coalesce	Reduce partitions with less shuffle
+5. Predicate pushdown	Filter data close to source
+6. Projection pushdown	Read only required columns
+7. Partition pruning	Skip unnecessary storage partitions
+8. Parquet/Delta	Efficient analytical storage
+9. Small file optimization	Reduce file overhead
+10. Avoid shuffle	Reduce network and disk overhead
+11. Broadcast join	Avoid shuffling large join sides
+12. Data skew handling	Balance uneven workloads
+13. AQE	Optimize execution at runtime
+14. Join optimization	Reduce join processing cost
+15. Avoid unnecessary actions	Prevent repeated execution
+16. Cache/Persist	Reuse computed results
+17. Avoid Python UDFs	Reduce Python/JVM overhead
+18. Built-in functions	Use Spark's optimized execution
+19. Serialization	Improve object transfer efficiency
+20. Executor tuning	Utilize cluster resources efficiently
+21. OPTIMIZE	Combine small Delta files
+22. Z-ORDER	Improve data locality and data skipping
+23. VACUUM	Remove obsolete data files
+24. Liquid Clustering	Organize data around query columns
+25. Catalyst	Optimize query plans
+26. Tungsten	Improve execution efficiency
+27. Explain Plan	Identify execution bottlenecks
+28. Avoid collect	Prevent driver overload
+
+
+
+
