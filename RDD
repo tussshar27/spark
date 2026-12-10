@@ -323,6 +323,11 @@ print(rdd2 = rdd.values().collect())
 [1,2]
 [10,20]
 
-
+Creating partitions explicitly on RDD in spark.
+data = [10,20,30,40,50]
+rdd = sc.parallelize(data, 3)		#here we explicitly requested 3 partitions
+print(rdd.getNumPartitions())
+#op:
+3
 
 
