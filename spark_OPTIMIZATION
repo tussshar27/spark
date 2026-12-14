@@ -1,0 +1,19 @@
+Problem: Your daily ETL pipeline takes 5 hours to execute. You need to reduce it to 2 hours.
+
+Normal thinking:
+- Increase cluster size.
+- Add more workers.
+- Increase memory.
+
+First principles thinking:
+
+Break down the problem:
+Question	Investigation
+Where is time spent?	Ingestion, transformation or writing?
+Are we processing unnecessary data?	Check incremental loading
+Is data skewed?	Check partition distribution
+Are there too many shuffles?	Inspect Spark execution plan
+Are we reading data repeatedly?	Check caching
+Is the output writing efficiently?	Check file sizes and partitioning
+
+Now you solve the actual bottleneck instead of simply increasing resources.
