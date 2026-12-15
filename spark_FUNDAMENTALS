@@ -415,9 +415,11 @@ Executors perform the distributed computation.
 10.	Photon (where enabled and supported)
 Accelerates supported execution workloads in Databricks.
 
-
 NOTE: Tungsten Query Engine is available in Apache Spark whereas Photon Query Engine and Tungsten both are available in Databricks.
 
+what is a medallion architecture?
+Medallion Architecture is a data architecture design pattern used in Data Engineering to organize data in a lakehouse, with the goal to incrementally and progressively improving the structure and quality of data as it flows through each layer of the architecture from Bronze -> Silver -> Gold layer tables.
+Medallion architectures aer sometimes also referred to as “multi-hop” architectures.
 
 
 
