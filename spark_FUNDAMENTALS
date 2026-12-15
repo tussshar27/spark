@@ -264,6 +264,161 @@ Here is a consolidated revision table:
 27. Explain Plan	Identify execution bottlenecks
 28. Avoid collect	Prevent driver overload
 
+WHAT IS SPARK SQL QUERY EXECUTION FLOW/ QUERY OPTIMIZATION ARCHITECTURE?
+
+                  SPARK SQL QUERY EXECUTION FLOW
+                  =============================
+
+                         SQL QUERY
+                             |
+                             v
+                  +-----------------------+
+                  | Unresolved Logical    |
+                  | Plan                  |
+                  +-----------------------+
+                             |
+                             v
+                       CATALOG
+                  (Table & Column Metadata)
+                             |
+                             v
+                  +-----------------------+
+                  | Resolved Logical      |
+                  | Plan                  |
+                  +-----------------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Logical Optimizer     |
+                  | (Catalyst Optimizer)  |
+                  +-----------------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Optimized Logical     |
+                  | Plan                  |
+                  +-----------------------+
+                             |
+                             v
+              +--------------+--------------+
+              |              |              |
+              v              v              v
+        +-----------+  +-----------+  +-----------+
+        | Physical  |  | Physical  |  | Physical  |
+        | Plan 1    |  | Plan 2    |  | Plan 3    |
+        +-----------+  +-----------+  +-----------+
+              |              |              |
+              +--------------+--------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Cost Evaluation /     |
+                  | Adaptive Optimization |
+                  +-----------------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Best Physical Plan    |
+                  +-----------------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Photon Query Engine   |
+                  | (If enabled and       |
+                  | supported)            |
+                  +-----------------------+
+                             |
+                             v
+                  +-----------------------+
+                  | Spark Cluster         |
+                  | Execution              |
+                  | Driver + Executors    |
+                  +-----------------------+
+                             |
+                             v
+                        FINAL RESULT
+Unresolved Logical Plan (Parsed Logical PLan): Spark initially converts your SQL/DataFrame query into a logical representation, but it hasn't yet verified whether the referenced tables and columns actually exist.
+
+Catalog: Spark checks the Catalog to resolve metadata such as:
+Table names.
+Column names.
+Data types.
+Database/schema information.
+For example, it identifies that employees exists and contains an age column.
+The Catalog helps Spark resolve the Unresolved Logical Plan.
+
+Resolved Logical Plan (Analyzed Logical Plan): Now Spark has successfully identified all tables, columns, and their data types.
+For example:
+employees table exists.
+age column exists.
+age has an integer data type.
+The query is now validated at the logical level.
+
+Logical Optimizer (Catalyst Optimizer): Spark applies optimization techniques to improve the query before execution.
+Examples:
+Predicate Pushdown: Pushes filters closer to the data source.
+Column Pruning: Reads only required columns.
+Constant Folding: Evaluates constant expressions beforehand.
+Filter Simplification: Simplifies filter conditions.  
+Optimized Logical Plan: This is the logical plan after applying Catalyst optimizations.
+It describes WHAT operations need to happen, but not exactly HOW Spark will execute them.
+For example:
+Read employees.
+Filter age greater than 25.
+Select name.
+
+Physical Plans (1, 2, 3): Now Spark considers different physical execution strategies to execute the optimized logical plan.
+For example, if your query contains a JOIN, Spark may consider:
+Physical Plan 1: Broadcast Hash Join.
+Physical Plan 2: Sort Merge Join.
+Physical Plan 3: Shuffled Hash Join.
+Each strategy represents a different way of executing the same logical operation.
+
+Cost Model + AQE: Spark uses cost-based optimization (CBO), when applicable, and Adaptive Query Execution (AQE) to improve physical execution choices.
+Important: AQE can revise the physical plan during execution, not just before execution.
+
+Best Physical Plan: Spark selects a physical execution plan based on the available optimization strategies and information.
+For example, it might choose Broadcast Hash Join instead of Sort Merge Join if broadcasting a smaller table is more efficient.
+
+To Cluster for Execution: The selected physical plan is executed by the Spark cluster.
+The cluster distributes work across executors.
+For example:
+Executors read data.
+Apply filters.
+Perform joins.
+Execute aggregations.
+Produce results.
+
+Photon Query Engine: Photon is Databricks' native vectorized query engine, written in C++.
+It accelerates supported SQL and DataFrame workloads by processing data in columnar batches and optimizing CPU utilization.
+It is an execution engine, not a replacement for Catalyst Optimizer.
+
+Complete flow – Quick revision
+1.	Unresolved Logical Plan
+Spark understands the query but references are not yet resolved.
+2.	Catalog
+Looks up table and column metadata.
+3.	Resolved Logical Plan
+Validates and resolves references.
+4.	Logical Optimizer
+Applies Catalyst optimization rules.
+5.	Optimized Logical Plan
+Produces the optimized logical representation.
+6.	Physical Plans
+Considers execution strategies.
+7.	Cost Model + AQE
+Uses cost estimates and runtime information to improve plan selection.
+8.	Best Physical Plan
+Selects the execution strategy.
+9.	Cluster Execution
+Executors perform the distributed computation.
+10.	Photon (where enabled and supported)
+Accelerates supported execution workloads in Databricks.
+
+
+NOTE: Tungsten Query Engine is available in Apache Spark whereas Photon Query Engine and Tungsten both are available in Databricks.
+
+
 
 
 
