@@ -14,7 +14,7 @@ where dr = 2;
 
 win = Window.partitonBy(col('department')).orderBy(col('salary').desc()
 
-df = df.withColumn('rn', dense_rank().over(win)).filter('rn'==2).drop('rn')
+df = df.withColumn('rn', dense_rank().over(win)).filter('rn'==2).drop(col('rn'))
 df.show()
 
 2.remove duplicates and retain the latest 
