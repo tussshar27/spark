@@ -8,4 +8,17 @@ win = Window.partitonBy(col('department')).orderBy(col('salary').desc()
 df = df.withColumn('rn', dense_rank().over(win)).filter('rn'==2).drop('rn')
 df.show()
 
-2.
+2.remove duplicates and retain the latest 
+with A1 as (
+select * ,row_number() over(partition by empid order by empid) as rn
+from employee 
+)
+delete from A1
+where rn = 1;
+
+from pyspark.sql import Window
+win = Window.partitionBy(col('empid')).orderBy(col('empid'))
+df = df.withColumn('rn', row_number().over(win)).filter('rn'==1).drop('rn')
+df.show()
+
+
