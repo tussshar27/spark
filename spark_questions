@@ -3,6 +3,15 @@ from pyspark.sql.window import Window
 
 
 1. find second highest salary in each department
+with A1 as (
+select *, dense_rank() over(partition by deptid order by salary desc) as dr
+from emp e
+inner join dept d 
+on e.deptid = d.deptid
+)
+select * from A1
+where dr = 2;
+
 win = Window.partitonBy(col('department')).orderBy(col('salary').desc()
 
 df = df.withColumn('rn', dense_rank().over(win)).filter('rn'==2).drop('rn')
