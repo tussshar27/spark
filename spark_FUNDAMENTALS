@@ -421,6 +421,8 @@ what is a medallion architecture?
 Medallion Architecture is a data architecture design pattern used in Data Engineering to organize data in a lakehouse, with the goal to incrementally and progressively improving the structure and quality of data as it flows through each layer of the architecture from Bronze -> Silver -> Gold layer tables.
 Medallion architectures aer sometimes also referred to as “multi-hop” architectures.
 
+Schema Drift: Allows your pipeline to handle unexpected schema changes.
 
+Schema Evolution: Automatically evolves the target table's schema to accommodate incoming schema changes.
 
 
