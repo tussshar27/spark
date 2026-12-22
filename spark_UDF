@@ -1,0 +1,29 @@
+steps:
+1. import dependencies 
+2. define your normal python function 
+3. create spark function using udf()
+4. call that spark function with the required column
+
+
+Code: 
+
+from pyspark.sql.functions import *
+from pyspark.sql.types import *
+
+#python function
+def new_sal(sal):
+    if sal > 70000:
+        return 'High'
+    elif sal < 70000:
+        return 'Low'
+    else:
+        return 'Medium'
+
+#converting to spark function
+spark_func = udf(new_sal, StringType())
+
+#calling spark function 
+df = withColumn('new_sal', sparkfunc(col('salary')))
+
+df.show()
+
