@@ -1,4 +1,4 @@
-yse builtin function instead of UDF wherever it's possible.
+yse builtin Spark function instead of UDF wherever it's possible.
 
 steps:
 1. import dependencies 
