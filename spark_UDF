@@ -6,7 +6,7 @@ steps:
 
 
 Code: 
-
+example 1:
 from pyspark.sql.functions import *
 from pyspark.sql.types import *
 
@@ -26,4 +26,19 @@ spark_func = udf(new_sal, StringType())
 df = withColumn('new_sal', sparkfunc(col('salary')))
 
 df.show()
+
+
+example 2:
+from pyspark.sql.functions import udf, col
+from pyspark.sql.types import DoubleType
+
+def calculate_total(salary, bonus):
+    return salary + bonus
+
+total_udf = udf(calculate_total, DoubleType())
+
+df = df.withColumn(
+    "total_salary",
+    total_udf(col("salary"), col("bonus"))
+)
 
