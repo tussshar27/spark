@@ -42,3 +42,26 @@ df = df.withColumn(
     total_udf(col("salary"), col("bonus"))
 )
 
+
+Register UDF and use in spark SQL
+from pyspark.sql.types import StringType
+
+def check_salary(salary):
+
+    if salary >= 50000:
+        return "High"
+
+    return "Low"
+
+# Register UDF
+spark.udf.register(
+    "salary_check",
+    check_salary,
+    StringType()
+)
+
+SELECT
+    name,
+    salary,
+    salary_check(salary) AS category
+FROM employees;
