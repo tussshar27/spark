@@ -1,3 +1,21 @@
+shorthand:
+
+from pyspark.sql.functions import *
+
+df_large = df1.withColumn('salt', floor(rand() * 5))
+
+df_large_salt = df_large.withColumn('salted_key', concat_ws('_', col('id'), col('salt')))
+
+df_small = df2.withColumn('salt', floor(rnad() * 5))
+
+df_small_salt = df_small.withColumn('salted_key', concat_ws('_', col('id'), col('salt')))
+
+df = df_large_salt.join(df_small_join, on='deptid', how='inner')
+df.show()
+
+
+
+-----------------------------------------------------------------------------------------------------------------
 code:
 https://github.com/subhamkharwal/pyspark-zero-to-hero/blob/master/20_skewness_and_spillage.ipynb
 
