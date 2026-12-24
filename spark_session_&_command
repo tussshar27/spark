@@ -21,4 +21,29 @@ OR
 sc = spark.sparkContext
 rdd = sc.parallelize([1,2,3,4])
 
+Q. running sum
+window_spec = (
+    Window
+    .partitionBy("customer_id")
+    .orderBy("transaction_date")
+    .rowsBetween(Window.unboundedPreceding, Window.currentRow)
+)
 
+df.withColumn(
+    "cumulative_amount",
+    sum("amount").over(window_spec)
+).show()
+
+Q. last 7 days
+
+window_spec = (
+    Window
+    .partitionBy("customer_id")
+    .orderBy("transaction_date")
+    .rowsBetween(-6,0)
+)
+
+df.withColumn(
+    "cumulative_amount",
+    sum("amount").over(window_spec)
+).show()
