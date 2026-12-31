@@ -1,0 +1,12 @@
+# comparing source and target values
+
+
+from pyspark.sql.functions import sum
+
+source_total = source_df.agg(
+    sum("amount")
+).collect()[0][0]
+
+target_total = target_df.agg(
+    sum("amount")
+).collect()[0][0]
